@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI 穿搭助手</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:"PingFang SC","HarmonyOS Sans",sans-serif;background:#f5f0eb;min-height:100vh}
+.container{max-width:480px;margin:0 auto;padding:16px}
+.header{text-align:center;padding:32px 0 24px}
+.header h1{font-size:28px;color:#2c2c2c;margin-bottom:6px}
+.header p{font-size:14px;color:#999}
+.card{background:#fff;border-radius:16px;padding:24px;margin-bottom:16px;box-shadow:0 2px 12px rgba(0,0,0,.04)}
+.card h3{font-size:16px;color:#2c2c2c;margin-bottom:12px}
+label{display:block;font-size:13px;color:#666;margin-bottom:6px;font-weight:500}
+input,select,textarea{width:100%;padding:12px 14px;border:1.5px solid #e8e3de;border-radius:10px;font-size:15px;font-family:inherit;outline:none;transition:border .2s;resize:vertical}
+input:focus,select:focus,textarea:focus{border-color:#b8956a}
+.tag-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
+.tag{padding:6px 14px;border-radius:20px;font-size:13px;border:1.5px solid #e8e3de;cursor:pointer;transition:all .15s;background:#fff;color:#666}
+.tag.selected{background:#b8956a;color:#fff;border-color:#b8956a}
+.btn{width:100%;padding:14px;background:#b8956a;color:#fff;border:none;border-radius:12px;font-size:16px;font-weight:600;cursor:pointer;margin-top:8px;transition:opacity .15s}
+.btn:hover{opacity:.9}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.result-card{background:#fff;border-radius:16px;padding:24px;margin-bottom:14px;box-shadow:0 2px 12px rgba(0,0,0,.04);border-left:4px solid #b8956a}
+.result-card h3{font-size:17px;color:#2c2c2c;margin-bottom:14px}
+.result-row{display:flex;align-items:center;gap:8px;margin-bottom:8px;font-size:14px;color:#555}
+.result-row .emoji{font-size:18px;width:24px;text-align:center}
+.result-insight{background:#faf7f3;border-radius:8px;padding:12px 14px;margin-top:12px;font-size:13px;color:#888;line-height:1.6}
+.result-insight b{color:#b8956a}
+.loading{text-align:center;padding:32px;color:#999}
+.loading::after{content:"";display:inline-block;width:20px;height:20px;border:2px solid #e8e3de;border-top-color:#b8956a;border-radius:50%;animation:spin .8s linear infinite;margin-left:8px;vertical-align:middle}
+@keyframes spin{to{transform:rotate(360deg)}}
+.api-key-section{margin-top:20px;padding-top:16px;border-top:1px solid #f0ece6}
+.api-key-section summary{font-size:12px;color:#bbb;cursor:pointer}
+.api-key-section input{margin-top:8px;font-size:13px}
+.footer{text-align:center;padding:24px 0;font-size:12px;color:#ccc}
+.footer a{color:#b8956a}
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="header">
+    <h1>👗 AI 穿搭助手</h1>
+    <p>告诉我你有什么衣服，我帮你搭配</p>
+  </div>
+
+  <!-- 衣柜输入 -->
+  <div class="card">
+    <h3>📦 我的衣柜</h3>
+    <label>上衣（用逗号分隔）</label>
+    <input type="text" id="tops" placeholder="例：白衬衫、蓝短袖、黑色针织衫">
+    <label style="margin-top:14px">下装</label>
+    <input type="text" id="bottoms" placeholder="例：直筒牛仔裤、黑色阔腿裤、米色半裙">
+    <label style="margin-top:14px">鞋子</label>
+    <input type="text" id="shoes" placeholder="例：小白鞋、黑色乐福鞋、凉鞋">
+    <label style="margin-top:14px">配饰/外套（选填）</label>
+    <input type="text" id="accessories" placeholder="例：金色项链、牛仔外套、帆布包">
+  </div>
+
+  <!-- 场合与风格 -->
+  <div class="card">
+    <h3>🎯 需求</h3>
+    <label>场合</label>
+    <div class="tag-row" id="occasion-tags">
+      <span class="tag" data-v="上班">上班</span>
+      <span class="tag" data-v="约会">约会</span>
+      <span class="tag selected" data-v="逛街">逛街</span>
+      <span class="tag" data-v="面试">面试</span>
+      <span class="tag" data-v="聚会">聚会</span>
+      <span class="tag" data-v="旅行">旅行</span>
+      <span class="tag" data-v="日常">日常</span>
+    </div>
+    <label style="margin-top:14px">风格偏好</label>
+    <div class="tag-row" id="style-tags">
+      <span class="tag" data-v="简约">简约</span>
+      <span class="tag selected" data-v="温馨">温馨</span>
+      <span class="tag" data-v="甜美">甜美</span>
+      <span class="tag" data-v="酷帅">酷帅</span>
+      <span class="tag" data-v="温柔">温柔</span>
+      <span class="tag" data-v="正式">正式</span>
+      <span class="tag" data-v="休闲">休闲</span>
+    </div>
+    <label style="margin-top:14px">额外要求（选填）</label>
+    <input type="text" id="extra" placeholder="例：显瘦、显高、舒服第一">
+  </div>
+
+  <button class="btn" id="generate-btn" onclick="generate()">✨ 帮我搭配</button>
+
+  <!-- 结果区 -->
+  <div id="results" style="margin-top:16px"></div>
+  <div id="loading" class="loading" style="display:none">AI 正在搭配中</div>
+
+  <!-- API Key -->
+  <details class="api-key-section">
+    <summary>⚙️ 设置 API Key</summary>
+    <input type="password" id="api-key" placeholder="输入你的乾羲 API Key (sk-...)">
+    <p style="font-size:11px;color:#bbb;margin-top:4px">获取 Key：<a href="https://qianxi-api.com" target="_blank">qianxi-api.com</a></p>
+  </details>
+
+  <div class="footer">
+    由 <a href="https://qianxi-api.com" target="_blank">乾羲 API</a> 提供 AI 能力
+  </div>
+</div>
+
+<script>
+document.querySelectorAll(".tag-row").forEach(function(row) {
+  row.addEventListener("click", function(e) {
+    if (e.target.classList.contains("tag")) {
+      var tags = row.querySelectorAll(".tag");
+      tags.forEach(function(t) { t.classList.remove("selected") });
+      e.target.classList.add("selected");
+    }
+  });
+});
+
+function getSelected(containerId) {
+  var el = document.querySelector("#" + containerId + " .tag.selected");
+  return el ? el.dataset.v : "";
+}
+
+async function generate() {
+  var tops = document.getElementById("tops").value.trim();
+  var bottoms = document.getElementById("bottoms").value.trim();
+  var shoes = document.getElementById("shoes").value.trim();
+  var accessories = document.getElementById("accessories").value.trim();
+  var occasion = getSelected("occasion-tags");
+  var style = getSelected("style-tags");
+  var extra = document.getElementById("extra").value.trim();
+  var apiKey = document.getElementById("api-key").value.trim();
+
+  if (!tops || !bottoms || !shoes) {
+    alert("请至少填写上衣、下装和鞋子");
+    return;
+  }
+
+  var wardrobe = [];
+  if (tops) wardrobe.push("上衣：" + tops);
+  if (bottoms) wardrobe.push("下装：" + bottoms);
+  if (shoes) wardrobe.push("鞋子：" + shoes);
+  if (accessories) wardrobe.push("配饰/外套：" + accessories);
+
+  var prompt = "你是一个专业时尚造型师。用户衣柜有这些单品：\n" + wardrobe.join("\n") + "\n\n";
+  prompt += "场合：" + occasion + "，风格偏好：" + style;
+  if (extra) prompt += "，额外要求：" + extra;
+  prompt += "\n\n请生成3套完整搭配方案。每套方案必须包含：\n";
+  prompt += "方案名称、上衣搭配方式、下装搭配方式、鞋子选择、配饰建议\n";
+  prompt += "搭配思路（2-3句话，温馨友好的语气）\n";
+  prompt += "适合的具体场景、注意事项\n";
+  prompt += "用结构化格式输出，不要用Markdown表格。";
+
+  document.getElementById("results").innerHTML = "";
+  document.getElementById("loading").style.display = "block";
+  document.getElementById("generate-btn").disabled = true;
+
+  try {
+    var key = apiKey || "sk-VtTNyAUXWfiPLNxC40147621648c400f9f23F9Da25988098";
+    var resp = await fetch("https://qianxi-api.com/v1/chat/completions", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "Authorization": "Bearer " + key },
+      body: JSON.stringify({
+        model: "gpt-5.4",
+        messages: [{ role: "user", content: prompt }],
+        max_tokens: 2000,
+        temperature: 0.8
+      })
+    });
+    if (!resp.ok) throw new Error("API 返回 " + resp.status);
+    var data = await resp.json();
+    var result = data.choices[0].message.content;
+
+    var html = parseResult(result);
+    document.getElementById("results").innerHTML = html;
+  } catch (e) {
+    document.getElementById("results").innerHTML = '<div class="card" style="color:#c44;text-align:center">生成失败：' + e.message + '<br><br>请检查 API Key 是否有效</div>';
+  } finally {
+    document.getElementById("loading").style.display = "none";
+    document.getElementById("generate-btn").disabled = false;
+  }
+}
+
+function parseResult(text) {
+  var sections = text.split(/(?=方案[一二三])|(?=搭配方案[一二三])|(?=第[一二三]套)/);
+  if (sections.length < 2) {
+    return '<div class="result-card"><div style="white-space:pre-wrap;font-size:14px;color:#555;line-height:1.8">' + escapeHtml(text) + '</div></div>';
+  }
+  var html = "";
+  sections.forEach(function(sec) {
+    if (sec.trim().length < 10) return;
+    var title = sec.split("\n")[0].replace(/^[#\-\s]+/, "").trim();
+    var body = sec.replace(title + "\n", "");
+    html += '<div class="result-card"><h3>✨ ' + escapeHtml(title) + '</h3>';
+    html += '<div style="white-space:pre-wrap;font-size:14px;color:#555;line-height:1.8">' + formatBody(body) + '</div></div>';
+  });
+  return html;
+}
+
+function formatBody(text) {
+  return text
+    .replace(/👔/g, '<span class="emoji">👔</span>')
+    .replace(/👖/g, '<span class="emoji">👖</span>')
+    .replace(/👗/g, '<span class="emoji">👗</span>')
+    .replace(/👠/g, '<span class="emoji">👠</span>')
+    .replace(/👡/g, '<span class="emoji">👡</span>')
+    .replace(/👜/g, '<span class="emoji">👜</span>')
+    .replace(/🧥/g, '<span class="emoji">🧥</span>')
+    .replace(/💡/g, '💡')
+    .replace(/⭐/g, '⭐')
+    .replace(/⚠️/g, '⚠️')
+    .replace(/\*\*(.+?)\*\*/g, '<b>$1</b>');
+}
+
+function escapeHtml(s) {
+  return s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+}
+</script>
+</body>
+</html>
