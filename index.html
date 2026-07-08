@@ -1,101 +1,79 @@
-<!DOCTYPE html>
-<html lang="zh-CN">
+<html>
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>AI 穿搭助手</title>
+<title>AI 穿搭风格诊断</title>
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
-body{font-family:"PingFang SC","HarmonyOS Sans",sans-serif;background:#f5f0eb;min-height:100vh}
+body{font-family:"PingFang SC","HarmonyOS Sans",sans-serif;background:#f6f3ef;min-height:100vh}
 .container{max-width:480px;margin:0 auto;padding:16px}
-.header{text-align:center;padding:32px 0 24px}
-.header h1{font-size:28px;color:#2c2c2c;margin-bottom:6px}
-.header p{font-size:14px;color:#999}
-.card{background:#fff;border-radius:16px;padding:24px;margin-bottom:16px;box-shadow:0 2px 12px rgba(0,0,0,.04)}
-.card h3{font-size:16px;color:#2c2c2c;margin-bottom:12px}
-label{display:block;font-size:13px;color:#666;margin-bottom:6px;font-weight:500}
-input,select,textarea{width:100%;padding:12px 14px;border:1.5px solid #e8e3de;border-radius:10px;font-size:15px;font-family:inherit;outline:none;transition:border .2s;resize:vertical}
-input:focus,select:focus,textarea:focus{border-color:#b8956a}
-.tag-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
-.tag{padding:6px 14px;border-radius:20px;font-size:13px;border:1.5px solid #e8e3de;cursor:pointer;transition:all .15s;background:#fff;color:#666}
-.tag.selected{background:#b8956a;color:#fff;border-color:#b8956a}
-.btn{width:100%;padding:14px;background:#b8956a;color:#fff;border:none;border-radius:12px;font-size:16px;font-weight:600;cursor:pointer;margin-top:8px;transition:opacity .15s}
+.header{text-align:center;padding:28px 0 20px}
+.header h1{font-size:26px;color:#2c2c2c;margin-bottom:4px}
+.header p{font-size:13px;color:#a0978e}
+.card{background:#fff;border-radius:14px;padding:22px;margin-bottom:14px;box-shadow:0 1px 8px rgba(0,0,0,.03)}
+.card h3{font-size:15px;color:#2c2c2c;margin-bottom:10px}
+.upload-area{border:2px dashed #d4ccc4;border-radius:12px;padding:36px 16px;text-align:center;cursor:pointer;transition:all .2s;position:relative}
+.upload-area:hover{border-color:#b8956a;background:#faf8f5}
+.upload-area.has-image{border-style:solid;padding:12px}
+.upload-area input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.upload-icon{font-size:40px;margin-bottom:8px}
+.upload-text{font-size:14px;color:#a0978e}
+.upload-hint{font-size:12px;color:#cbc3ba;margin-top:4px}
+.preview-img{max-width:100%;max-height:300px;border-radius:8px;display:block;margin:0 auto}
+.toggle-row{display:flex;background:#f0ece6;border-radius:10px;padding:3px;margin-top:12px}
+.toggle-option{flex:1;text-align:center;padding:8px 6px;border-radius:8px;font-size:13px;cursor:pointer;transition:all .15s;color:#a0978e;font-weight:500}
+.toggle-option.active{background:#fff;color:#2c2c2c;box-shadow:0 1px 3px rgba(0,0,0,.06)}
+.btn{width:100%;padding:14px;background:#b8956a;color:#fff;border:none;border-radius:12px;font-size:16px;font-weight:600;cursor:pointer;margin-top:12px;transition:opacity .15s}
 .btn:hover{opacity:.9}
-.btn:disabled{opacity:.5;cursor:not-allowed}
-.result-card{background:#fff;border-radius:16px;padding:24px;margin-bottom:14px;box-shadow:0 2px 12px rgba(0,0,0,.04);border-left:4px solid #b8956a}
-.result-card h3{font-size:17px;color:#2c2c2c;margin-bottom:14px}
-.result-row{display:flex;align-items:center;gap:8px;margin-bottom:8px;font-size:14px;color:#555}
-.result-row .emoji{font-size:18px;width:24px;text-align:center}
-.result-insight{background:#faf7f3;border-radius:8px;padding:12px 14px;margin-top:12px;font-size:13px;color:#888;line-height:1.6}
-.result-insight b{color:#b8956a}
-.loading{text-align:center;padding:32px;color:#999}
-.loading::after{content:"";display:inline-block;width:20px;height:20px;border:2px solid #e8e3de;border-top-color:#b8956a;border-radius:50%;animation:spin .8s linear infinite;margin-left:8px;vertical-align:middle}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.result-area{margin-top:14px;text-align:center}
+.result-area img{max-width:100%;border-radius:12px;box-shadow:0 2px 16px rgba(0,0,0,.08)}
+.download-btn{margin-top:10px;display:inline-block;padding:10px 24px;background:#2c2c2c;color:#fff;border-radius:20px;font-size:13px;text-decoration:none}
+.status-box{padding:20px;text-align:center;color:#a0978e;font-size:14px;line-height:1.8}
+.status-box .step{display:inline-block;margin:4px 8px;padding:6px 14px;background:#f6f3ef;border-radius:16px;font-size:13px}
+.status-box .step.done{background:#e8f0e0;color:#4a7c3f}
+.status-box .step.active{background:#faf8f5;color:#b8956a;font-weight:600}
+.spinner{display:inline-block;width:16px;height:16px;border:2px solid #d4ccc4;border-top-color:#b8956a;border-radius:50%;animation:spin .6s linear infinite;vertical-align:middle;margin-right:6px}
 @keyframes spin{to{transform:rotate(360deg)}}
-.api-key-section{margin-top:20px;padding-top:16px;border-top:1px solid #f0ece6}
-.api-key-section summary{font-size:12px;color:#bbb;cursor:pointer}
-.api-key-section input{margin-top:8px;font-size:13px}
-.footer{text-align:center;padding:24px 0;font-size:12px;color:#ccc}
+.api-section{margin-top:18px;padding-top:14px;border-top:1px solid #f0ece6}
+.api-section summary{font-size:12px;color:#cbc3ba;cursor:pointer}
+.api-section input{margin-top:8px;width:100%;padding:10px 12px;border:1.5px solid #e8e3de;border-radius:8px;font-size:13px}
+.footer{text-align:center;padding:20px 0;font-size:11px;color:#cbc3ba}
 .footer a{color:#b8956a}
 </style>
 </head>
 <body>
 <div class="container">
   <div class="header">
-    <h1>👗 AI 穿搭助手</h1>
-    <p>告诉我你有什么衣服，我帮你搭配</p>
+    <h1>�  AI 穿搭风格诊断</h1>
+    <p>上传一张自拍，AI 生成你的个人风格报告</p>
   </div>
 
-  <!-- 衣柜输入 -->
   <div class="card">
-    <h3>📦 我的衣柜</h3>
-    <label>上衣（用逗号分隔）</label>
-    <input type="text" id="tops" placeholder="例：白衬衫、蓝短袖、黑色针织衫">
-    <label style="margin-top:14px">下装</label>
-    <input type="text" id="bottoms" placeholder="例：直筒牛仔裤、黑色阔腿裤、米色半裙">
-    <label style="margin-top:14px">鞋子</label>
-    <input type="text" id="shoes" placeholder="例：小白鞋、黑色乐福鞋、凉鞋">
-    <label style="margin-top:14px">配饰/外套（选填）</label>
-    <input type="text" id="accessories" placeholder="例：金色项链、牛仔外套、帆布包">
+    <h3>� 上传你的照片</h3>
+    <div class="upload-area" id="upload-area">
+      <input type="file" accept="image/*" id="photo-input" onchange="handlePhoto(event)">
+      <div id="upload-placeholder">
+        <div class="upload-icon">�</div>
+        <div class="upload-text">点击上传自拍照片</div>
+        <div class="upload-hint">半身照效果最好 · 自然光 · 不要过度美颜</div>
+      </div>
+      <img id="preview" class="preview-img" style="display:none">
+    </div>
+    <div class="toggle-row">
+      <span class="toggle-option active" data-mode="detailed" onclick="switchMode('detailed', this)">� 详细版</span>
+      <span class="toggle-option" data-mode="simple" onclick="switchMode('simple', this)">� 简版</span>
+    </div>
+    <button class="btn" id="gen-btn" onclick="startDiagnosis()" disabled>� 生成诊断报告</button>
   </div>
 
-  <!-- 场合与风格 -->
-  <div class="card">
-    <h3>🎯 需求</h3>
-    <label>场合</label>
-    <div class="tag-row" id="occasion-tags">
-      <span class="tag" data-v="上班">上班</span>
-      <span class="tag" data-v="约会">约会</span>
-      <span class="tag selected" data-v="逛街">逛街</span>
-      <span class="tag" data-v="面试">面试</span>
-      <span class="tag" data-v="聚会">聚会</span>
-      <span class="tag" data-v="旅行">旅行</span>
-      <span class="tag" data-v="日常">日常</span>
-    </div>
-    <label style="margin-top:14px">风格偏好</label>
-    <div class="tag-row" id="style-tags">
-      <span class="tag" data-v="简约">简约</span>
-      <span class="tag selected" data-v="温馨">温馨</span>
-      <span class="tag" data-v="甜美">甜美</span>
-      <span class="tag" data-v="酷帅">酷帅</span>
-      <span class="tag" data-v="温柔">温柔</span>
-      <span class="tag" data-v="正式">正式</span>
-      <span class="tag" data-v="休闲">休闲</span>
-    </div>
-    <label style="margin-top:14px">额外要求（选填）</label>
-    <input type="text" id="extra" placeholder="例：显瘦、显高、舒服第一">
-  </div>
+  <div id="status-area"></div>
+  <div id="result-area" class="result-area"></div>
 
-  <button class="btn" id="generate-btn" onclick="generate()">✨ 帮我搭配</button>
-
-  <!-- 结果区 -->
-  <div id="results" style="margin-top:16px"></div>
-  <div id="loading" class="loading" style="display:none">AI 正在搭配中</div>
-
-  <!-- API Key -->
-  <details class="api-key-section">
-    <summary>⚙️ 设置 API Key</summary>
-    <input type="password" id="api-key" placeholder="输入你的乾羲 API Key (sk-...)">
-    <p style="font-size:11px;color:#bbb;margin-top:4px">获取 Key：<a href="https://qianxi-api.com" target="_blank">qianxi-api.com</a></p>
+  <details class="api-section">
+    <summary>�� 设置 API Key</summary>
+    <input type="password" id="api-key" placeholder="输入乾羲 API Key">
+    <p style="font-size:11px;color:#cbc3ba;margin-top:4px">获取 Key：<a href="https://qianxi-api.com" target="_blank">qianxi-api.com</a></p>
   </details>
 
   <div class="footer">
@@ -104,115 +82,110 @@ input:focus,select:focus,textarea:focus{border-color:#b8956a}
 </div>
 
 <script>
-document.querySelectorAll(".tag-row").forEach(function(row) {
-  row.addEventListener("click", function(e) {
-    if (e.target.classList.contains("tag")) {
-      var tags = row.querySelectorAll(".tag");
-      tags.forEach(function(t) { t.classList.remove("selected") });
-      e.target.classList.add("selected");
-    }
-  });
-});
+var photoBase64 = null;
+var promptMode = "detailed";
 
-function getSelected(containerId) {
-  var el = document.querySelector("#" + containerId + " .tag.selected");
-  return el ? el.dataset.v : "";
+function switchMode(mode, el) {
+  promptMode = mode;
+  document.querySelectorAll(".toggle-option").forEach(function(t) { t.classList.remove("active"); });
+  el.classList.add("active");
 }
 
-async function generate() {
-  var tops = document.getElementById("tops").value.trim();
-  var bottoms = document.getElementById("bottoms").value.trim();
-  var shoes = document.getElementById("shoes").value.trim();
-  var accessories = document.getElementById("accessories").value.trim();
-  var occasion = getSelected("occasion-tags");
-  var style = getSelected("style-tags");
-  var extra = document.getElementById("extra").value.trim();
-  var apiKey = document.getElementById("api-key").value.trim();
+function handlePhoto(e) {
+  var file = e.target.files[0];
+  if (!file) return;
+  var reader = new FileReader();
+  reader.onload = function(evt) {
+    photoBase64 = evt.target.result.split(",")[1];
+    document.getElementById("preview").src = evt.target.result;
+    document.getElementById("preview").style.display = "block";
+    document.getElementById("upload-placeholder").style.display = "none";
+    document.getElementById("upload-area").classList.add("has-image");
+    document.getElementById("gen-btn").disabled = false;
+  };
+  reader.readAsDataURL(file);
+}
 
-  if (!tops || !bottoms || !shoes) {
-    alert("请至少填写上衣、下装和鞋子");
-    return;
-  }
-
-  var wardrobe = [];
-  if (tops) wardrobe.push("上衣：" + tops);
-  if (bottoms) wardrobe.push("下装：" + bottoms);
-  if (shoes) wardrobe.push("鞋子：" + shoes);
-  if (accessories) wardrobe.push("配饰/外套：" + accessories);
-
-  var prompt = "你是一个专业时尚造型师。用户衣柜有这些单品：\n" + wardrobe.join("\n") + "\n\n";
-  prompt += "场合：" + occasion + "，风格偏好：" + style;
-  if (extra) prompt += "，额外要求：" + extra;
-  prompt += "\n\n请生成3套完整搭配方案。每套方案必须包含：\n";
-  prompt += "方案名称、上衣搭配方式、下装搭配方式、鞋子选择、配饰建议\n";
-  prompt += "搭配思路（2-3句话，温馨友好的语气）\n";
-  prompt += "适合的具体场景、注意事项\n";
-  prompt += "用结构化格式输出，不要用Markdown表格。";
-
-  document.getElementById("results").innerHTML = "";
-  document.getElementById("loading").style.display = "block";
-  document.getElementById("generate-btn").disabled = true;
+async function startDiagnosis() {
+  if (!photoBase64) return;
+  var apiKey = document.getElementById("api-key").value.trim() || "sk-VtTNyAUXWfiPLNxC40147621648c400f9f23F9Da25988098";
+  var sA = document.getElementById("status-area"), rA = document.getElementById("result-area"), btn = document.getElementById("gen-btn");
+  btn.disabled = true; rA.innerHTML = "";
+  sA.innerHTML = '<div class="status-box"><span class="step active"><span class="spinner"></span>正在分析你的风格特征...</span></div>';
 
   try {
-    var key = apiKey || "sk-VtTNyAUXWfiPLNxC40147621648c400f9f23F9Da25988098";
-    var resp = await fetch("https://qianxi-api.com/v1/chat/completions", {
-      method: "POST",
-      headers: { "Content-Type": "application/json", "Authorization": "Bearer " + key },
-      body: JSON.stringify({
-        model: "gpt-5.4",
-        messages: [{ role: "user", content: prompt }],
-        max_tokens: 2000,
-        temperature: 0.8
-      })
-    });
-    if (!resp.ok) throw new Error("API 返回 " + resp.status);
-    var data = await resp.json();
-    var result = data.choices[0].message.content;
+    var aResp = await fetch("https://qianxi-api.com/v1/chat/completions", { method:"POST", headers:{"Content-Type":"application/json","Authorization":"Bearer "+apiKey}, body:JSON.stringify({model:"gpt-5.4",messages:[{role:"user",content:[{type:"image_url",image_url:{url:"data:image/jpeg;base64,"+photoBase64}},{type:"text",text:'分析人物特征，中文简洁回答：\n1.性别\n2.年龄范围\n3.脸型\n4.气质关键词(5-8个)\n5.身形特点\n6.肤色冷暖调\n7.最适合的穿搭风格(5个)\n8.不太适合的穿搭风格(5个)\n9.最佳颜色(8-10个中性色)\n10.少用颜色(6-8个)\n11.版型建议(5条)\n12.整体风格画像一句话总结\n13.适合偏男性还是偏女性风格的服装'}]}],max_tokens:800})});
+    if(!aResp.ok) throw new Error("分析API错误:"+aResp.status);
+    var aData = await aResp.json(), analysis = aData.choices[0].message.content;
+    sA.innerHTML = '<div class="status-box"><span class="step done">✓ 风格分析完成</span><span class="step active"><span class="spinner"></span>正在生成诊断海报...</span></div>';
 
-    var html = parseResult(result);
-    document.getElementById("results").innerHTML = html;
-  } catch (e) {
-    document.getElementById("results").innerHTML = '<div class="card" style="color:#c44;text-align:center">生成失败：' + e.message + '<br><br>请检查 API Key 是否有效</div>';
-  } finally {
-    document.getElementById("loading").style.display = "none";
-    document.getElementById("generate-btn").disabled = false;
-  }
+    var posterPrompt = promptMode === "simple" ? buildSimplePrompt(analysis) : buildDetailedPrompt(analysis);
+    var iResp = await fetch("https://qianxi-api.com/v1/images/generations", { method:"POST", headers:{"Content-Type":"application/json","Authorization":"Bearer "+apiKey}, body:JSON.stringify({model:"gpt-image-2",prompt:posterPrompt,n:1,size:"1024x1792",response_format:"b64_json"})});
+    if(!iResp.ok) { var eT = await iResp.text(); throw new Error("生图API错误("+iResp.status+"): "+eT.slice(0,300)); }
+    var iData = await iResp.json(), b64 = iData.data[0].b64_json;
+    rA.innerHTML = '<img src="data:image/png;base64,'+b64+'"><br><a class="download-btn" href="data:image/png;base64,'+b64+'" download="穿搭风格诊断.png">� 下载报告</a>';
+    sA.innerHTML = '<div class="status-box"><span class="step done">✓ 风格分析完成</span><span class="step done">✓ 诊断报告已生成</span></div>';
+  } catch(e) {
+    sA.innerHTML = '<div class="status-box" style="color:#c44">生成失败：'+e.message+'</div>';
+  } finally { btn.disabled = false; }
 }
 
-function parseResult(text) {
-  var sections = text.split(/(?=方案[一二三])|(?=搭配方案[一二三])|(?=第[一二三]套)/);
-  if (sections.length < 2) {
-    return '<div class="result-card"><div style="white-space:pre-wrap;font-size:14px;color:#555;line-height:1.8">' + escapeHtml(text) + '</div></div>';
-  }
-  var html = "";
-  sections.forEach(function(sec) {
-    if (sec.trim().length < 10) return;
-    var title = sec.split("\n")[0].replace(/^[#\-\s]+/, "").trim();
-    var body = sec.replace(title + "\n", "");
-    html += '<div class="result-card"><h3>✨ ' + escapeHtml(title) + '</h3>';
-    html += '<div style="white-space:pre-wrap;font-size:14px;color:#555;line-height:1.8">' + formatBody(body) + '</div></div>';
-  });
-  return html;
+function buildSimplePrompt(a) {
+  var kw = exList(a,/气质关键词[：:]\s*(.+)/)||["干净","自然","沉稳","简约"];
+  var bs = exList(a,/最适合的穿搭风格[：:]\s*(.+)/); if(bs.length<3) bs=["现代简约","经典优雅","休闲舒适"];
+  var ws = exList(a,/不太适合的穿搭风格[：:]\s*(.+)/); if(ws.length<2) ws=["街头潮流","荧光撞色"];
+  var bc = exList(a,/最佳颜色[：:]\s*(.+)/); if(bc.length<3) bc=["黑色","白色","暖灰","海军蓝","驼色"];
+  var wc = exList(a,/少用颜色[：:]\s*(.+)/); if(wc.length<2) wc=["荧光绿","玫红色"];
+  var ft = exList(a,/版型建议[：:]\s*(.+)/); if(ft.length<3) ft=["比例清爽","肩线合身","腰线明确","线条利落"];
+  var sm = ex(a,/整体风格画像一句话总结[：:]\s*(.+)/)||"低调耐看，因清爽而有质感";
+
+  return ("基于上传的人物照片生成竖版个人穿搭风格诊断图，保留五官特征和气质，不要换脸。9:16竖版，浅米色背景，简约时尚杂志排版，低饱和中性色调。"
+    +"顶部标题：『个人穿搭风格诊断』。"
+    +"左侧关键词："+kw.slice(0,6).join("、")+"。"
+    +"中央放大幅人物半身肖像。"
+    +"右上最适合风格："+bs.slice(0,4).join("、")+"各带对勾。"
+    +"右下不太适合："+ws.slice(0,3).join("、")+"各带叉号。"
+    +"左下配色板：最佳"+bc.slice(0,6).join("、")+"，少用"+wc.slice(0,4).join("、")+"。"
+    +"版型指南："+ft.slice(0,4).join(" ✓  ")+" ✓。"
+    +"底部穿搭示范4-5套：通勤、日常、休闲、约会、旅行。"
+    +"最底部风格画像："+sm+"。"
+    +"写实摄影质感、不要水印logo卡通风、中文可读。").slice(0,2000);
 }
 
-function formatBody(text) {
-  return text
-    .replace(/👔/g, '<span class="emoji">👔</span>')
-    .replace(/👖/g, '<span class="emoji">👖</span>')
-    .replace(/👗/g, '<span class="emoji">👗</span>')
-    .replace(/👠/g, '<span class="emoji">👠</span>')
-    .replace(/👡/g, '<span class="emoji">👡</span>')
-    .replace(/👜/g, '<span class="emoji">👜</span>')
-    .replace(/🧥/g, '<span class="emoji">🧥</span>')
-    .replace(/💡/g, '💡')
-    .replace(/⭐/g, '⭐')
-    .replace(/⚠️/g, '⚠️')
-    .replace(/\*\*(.+?)\*\*/g, '<b>$1</b>');
+function buildDetailedPrompt(a) {
+  var kw = exList(a,/气质关键词[：:]\s*(.+)/)||["干净","自然","沉稳","简约","亲和","精致"];
+  var bs = exList(a,/最适合的穿搭风格[：:]\s*(.+)/); if(bs.length<3) bs=["现代简约","经典优雅","休闲舒适","日系休闲","韩系干净"];
+  var ws = exList(a,/不太适合的穿搭风格[：:]\s*(.+)/); if(ws.length<3) ws=["街头潮流","工装风","运动机能"];
+  var bc = exList(a,/最佳颜色[：:]\s*(.+)/); if(bc.length<5) bc=["黑色","白色","米白","暖灰","海军蓝","驼色","卡其","橄榄绿"];
+  var wc = exList(a,/少用颜色[：:]\s*(.+)/); if(wc.length<3) wc=["荧光绿","亮黄色","高饱和红","玫红色"];
+  var ft = exList(a,/版型建议[：:]\s*(.+)/); if(ft.length<3) ft=["比例清爽","肩线合身","腰线明确","线条利落","层次简洁"];
+  var sm = ex(a,/整体风格画像一句话总结[：:]\s*(.+)/)||"低调耐看，因清爽而有质感，因自然而出众";
+  var gh = ex(a,/适合偏男性还是偏女性风格的服装[：:]\s*(.+)/)||"中性偏柔和";
+
+  var p = "";
+  p += "基于上传的人物照片，生成一张竖版个人穿搭风格诊断信息图。请保留参考照片中人物的整体长相特征、气质、发型、面部比例、自然神态和个人氛围，不要换脸，不要变成其他人。\n\n";
+  p += "整体画面比例为 9:16 竖版，高级时尚杂志排版，浅米色/象牙白纸张质感背景，使用细线网格分区。整体风格干净、现代、精致、实用、有个人气质。色彩以低饱和中性色为主：黑色、白色、米色、灰色、海军蓝、牛仔蓝、驼色、卡其、橄榄绿、棕色。避免霓虹色、过度花哨和强烈饱和色。\n\n";
+  p += "顶部居中标题：『个人穿搭风格诊断』。\n\n";
+  p += "顶部横向风格类型栏：标题『风格类型』，放置一整排小型全身穿搭人物图，下方有标签。风格包括：现代简约、经典优雅、商务通勤、休闲舒适、运动机能、城市通勤、日系休闲、韩系干净、轻熟精致、街头潮流、工装风、度假休闲、静奢风、浪漫风、自然风。\n\n";
+  p += "中部左侧模块：标题『你的风格』，纵向排列关键词："+kw.slice(0,10).join("、")+"。\n\n";
+  p += "中部中央主视觉模块：大幅人物半身肖像，参考上传照片的人物身份与气质。"+(gh.indexOf("女")>=0?"女性化推荐风格":"中性偏简约风格")+"。背景温暖室内，柔和虚化，摄影质感真实。表情自然，姿态放松。\n\n";
+  p += "中部右上模块：标题『最适合你的风格』，5个小型全身穿搭图，各带标签和对勾："+bs.slice(0,5).join("、")+"。\n\n";
+  p += "中部右中模块：标题『不太适合的风格』，5个小型全身穿搭图，各带标签和叉号："+ws.slice(0,5).join("、")+"。\n\n";
+  p += "下方左侧模块：标题『服装配色板』，圆形色卡分两组：最佳颜色 "+bc.slice(0,8).join("、")+"，少用颜色 "+wc.slice(0,6).join("、")+"。\n\n";
+  p += "下方中间模块：标题『版型指南』，5个穿搭轮廓图配文字："+ft.slice(0,5).join(" ✓  ")+" ✓。\n\n";
+  p += "下方右侧模块：标题『各风格基础单品』，5栏：简约(基础外套、纯色上衣、直筒裤)、通勤(西装外套、衬衫、乐福鞋)、休闲(牛仔裤、卫衣、帆布鞋)、精致(针织衫、半裙、简洁包袋)、度假(轻薄衬衫、宽松长裤、凉鞋)。\n\n";
+  p += "下半部分大模块：标题『适合你的穿搭示范』，7-8套完整全身穿搭：通勤造型、日常造型、休闲造型、约会造型、旅行造型、商务休闲、周末造型、特别场合。\n\n";
+  p += "右侧配饰模块：标题『配饰』，商品平铺图配标签：手表、眼镜、包袋、皮带、鞋子、帽子。\n\n";
+  p += "底部左侧文字模块：标题『风格建议』，6-8条建议：低饱和颜色最能突出气质、选择合身但不紧绷的版型、基础单品最容易穿出质感、避免过度装饰和大面积亮色、保留自然感但让线条更利落、配饰少而精。\n\n";
+  p += "底部中间模块：标题『基础胶囊衣橱』，分外套、上衣、裤装/下装、鞋子、包袋，每栏2-4件单品。\n\n";
+  p += "底部右侧模块：标题『整体风格画像』，居中："+sm+"。\n\n";
+  p += "视觉要求：竖版完整信息图、浅米色高级杂志感背景、细线分割模块、中文标题和标签清晰可读、信息丰富但排版整齐、统一写实摄影质感、不要卡通风不要水印logo不要霓虹色。";
+
+  return p.slice(0,4000);
 }
 
-function escapeHtml(s) {
-  return s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
-}
+function ex(t,r){ var m=t.match(r); return m?m[1].trim():""; }
+function exList(t,r){ var m=t.match(r); if(!m) return []; return m[1].split(/[、,，\d+\.\s]+/).filter(function(s){ return s.trim() }).slice(0,12).map(function(s){return s.trim()}); }
 </script>
 </body>
 </html>
